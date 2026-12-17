@@ -488,14 +488,14 @@ wheels = [
 
 [[package]]
 name = "fudgeo"
-version = "1.6.0"
+version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bottleneck" },
     { name = "numpy" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/11/a0/a1cd09da366484a5430550e80182b8ec24175fa33c7bb17b33dc749a24a4/fudgeo-1.6.0-py3-none-any.whl", hash = "sha256:ef385eef9c57e4d09ca6da47cfcf01318c0d8afc2791fffaf47f24c12a086663", size = 61716, upload-time = "2026-11-16T14:33:56.397Z" },
+    { url = "https://files.pythonhosted.org/packages/47/c1/0bc5f8826bef6e0e7bd4463934df51a4e54296f9998191ca64532cd43740/fudgeo-2.0.0-py3-none-any.whl", hash = "sha256:dac252c665d54275653b3398c0445a5c146e2e2eb6e2430566462db6761bd88e", size = 64209, upload-time = "2026-12-06T16:45:22.378Z" },
 ]
 
 [[package]]
@@ -1252,7 +1252,7 @@ requires-dist = [
     { name = "django-geojson", specifier = "==4.2.0" },
     { name = "django-tastypie", specifier = "==0.15.1" },
     { name = "django-valkey", extras = ["libvalkey"], specifier = "==0.5.0" },
-    { name = "fudgeo", specifier = "==1.6.0" },
+    { name = "fudgeo", specifier = "==2.0.0" },
     { name = "gunicorn", extras = ["fast"], specifier = "==27.0.1" },
     { name = "h11", specifier = "==0.16.0" },
     { name = "orjson", specifier = "==3.13.0" },
