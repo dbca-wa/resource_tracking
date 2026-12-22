@@ -36,7 +36,7 @@ uv run python manage.py shell_plus        # django-extensions shell, models auto
 
 ## Testing conventions
 
-- `django.test.TestCase`; fixtures via `mixer.blend(Model, ...)` from `mixer.backend.django` — never `Model.objects.create()`.
+- `django.test.TestCase`; fixtures via `baker.make(Model, ...)` from `model_bakery` — never `Model.objects.create()`.
 - `self.client.force_login(User.objects.create(username="testuser"))` for authenticated tests; URLs via `reverse("tracking:<name>")` — never hardcoded; assert HTTP status and `Content-Type` explicitly.
 - Test files: `test_<module>.py` in the app directory (currently `test_views.py`, `test_harvest.py`, `test_signals.py`).
 

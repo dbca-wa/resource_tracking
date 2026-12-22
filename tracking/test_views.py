@@ -9,7 +9,7 @@ from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
-from mixer.backend.django import mixer
+from model_bakery import baker
 
 from tracking.models import Device, LoggedPoint
 from tracking.views import PRTG_DEVICE_TYPES
@@ -18,13 +18,13 @@ from tracking.views import PRTG_DEVICE_TYPES
 class ViewTestCase(TestCase):
     def setUp(self):
         point = Point(random.uniform(32.0, 34.0), random.uniform(-115.0, -116.0))
-        self.device = mixer.blend(Device, seen=timezone.now(), point=point)
-        mixer.blend(LoggedPoint, device=self.device, seen=self.device.seen, point=point)
+        self.device = baker.make(Device, seen=timezone.now(), point=point)
+        baker.make(LoggedPoint, device=self.device, seen=self.device.seen, point=point)
         # Generate a short tracking history.
         for i in range(1, 5):
             point.x = point.x + random.uniform(-0.01, 0.01)
             point.y = point.y + random.uniform(-0.01, 0.01)
-            mixer.blend(LoggedPoint, device=self.device, seen=self.device.seen - timedelta(minutes=i), point=point)
+            baker.make(LoggedPoint, device=self.device, seen=self.device.seen - timedelta(minutes=i), point=point)
         # Login
         self.client.force_login(User.objects.create(username="testuser"))
 
@@ -117,9 +117,9 @@ class PrtgMetricsViewTestCase(TestCase):
         self.url = reverse("prtg_metrics_json")
         self.client.force_login(User.objects.create(username="testuser"))
         self.point = Point(random.uniform(32.0, 34.0), random.uniform(-115.0, -116.0))
-        self.device = mixer.blend(Device, seen=timezone.now(), point=self.point, source_device_type="tracplus")
+        self.device = baker.make(Device, seen=timezone.now(), point=self.point, source_device_type="tracplus")
         self.seen = timezone.now() - timedelta(minutes=5)
-        mixer.blend(LoggedPoint, device=self.device, seen=self.seen, point=self.point, source_device_type="tracplus")
+        baker.make(LoggedPoint, device=self.device, seen=self.seen, point=self.point, source_device_type="tracplus")
 
     def get_channels(self, response):
         self.assertEqual(response.status_code, 200)
@@ -142,7 +142,7 @@ class PrtgMetricsViewTestCase(TestCase):
 
     def test_prtg_metrics_ignores_future_points(self):
         """Test that logged points with a future `seen` value are ignored"""
-        mixer.blend(
+        baker.make(
             LoggedPoint,
             device=self.device,
             seen=timezone.now() + timedelta(days=1),
@@ -157,8 +157,8 @@ class PrtgMetricsViewTestCase(TestCase):
 
     def test_prtg_metrics_stale_device_type(self):
         """Test that a device type last seen outside the metrics period reports no data"""
-        other_device = mixer.blend(Device, seen=timezone.now(), point=self.point, source_device_type="dfes")
-        mixer.blend(
+        other_device = baker.make(Device, seen=timezone.now(), point=self.point, source_device_type="dfes")
+        baker.make(
             LoggedPoint,
             device=other_device,
             seen=timezone.now() - timedelta(days=30),

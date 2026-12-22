@@ -7,6 +7,7 @@ from django.contrib.gis.geos import Point
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
+from model_bakery import baker
 
 from tracking.models import Device, LoggedPoint
 
@@ -44,17 +45,15 @@ class Command(BaseCommand):
 
         logger.info("Generating dummy data for development purposes")
 
-        from mixer.backend.django import mixer
-
         with transaction.atomic():
-            devices = self._generate_devices(mixer, options["devices"])
-            logged_points = self._generate_logged_points(mixer, options["logged_points"], devices)
+            devices = self._generate_devices(options["devices"])
+            logged_points = self._generate_logged_points(options["logged_points"], devices)
 
         summary = f"Created {len(devices)} devices and {len(logged_points)} logged points (dummy data for development)"
         logger.info(summary)
         self.stdout.write(self.style.SUCCESS(summary))
 
-    def _generate_devices(self, mixer, count):
+    def _generate_devices(self, count):
         devices = []
         districts = [choice[0] for choice in Device._meta.get_field("district").choices]
         symbols = [choice[0] for choice in Device._meta.get_field("symbol").choices if choice[0]]
@@ -86,7 +85,7 @@ class Command(BaseCommand):
                 f"{random.randint(100, 999)}"
                 f"{random.choice('ABCDEFGHIJKLMNOPQRSTUVWXYZ')}"
             )
-            device = mixer.blend(
+            device = baker.make(
                 Device,
                 deviceid=f"DEV-{index + 1:04d}-{random.randint(100, 999)}",
                 registration=registration,
@@ -116,13 +115,13 @@ class Command(BaseCommand):
             devices.append(device)
         return devices
 
-    def _generate_logged_points(self, mixer, count, devices=None):
+    def _generate_logged_points(self, count, devices=None):
         logged_points = []
         if count == 0:
             return logged_points
 
         if devices is None:
-            devices = [mixer.blend(Device) for _ in range(max(1, min(count, 5)))]
+            devices = [baker.make(Device) for _ in range(max(1, min(count, 5)))]
 
         source_device_types = [choice[0] for choice in LoggedPoint._meta.get_field("source_device_type").choices]
         start_time = timezone.now() - timedelta(days=2)
@@ -135,7 +134,7 @@ class Command(BaseCommand):
                 perth_centroid["lon"] + random.uniform(-0.04, 0.04),
                 perth_centroid["lat"] + random.uniform(-0.03, 0.03),
             )
-            logged_point = mixer.blend(
+            logged_point = baker.make(
                 LoggedPoint,
                 device=device,
                 seen=seen,
