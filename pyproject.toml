@@ -30,7 +30,7 @@ dependencies = [
   "h11==0.16.0",
   "django-tastypie==0.15.1",
   "fudgeo==2.0.0",
-  "uvloop==0.23.0",
+  "uvloop==0.24.0",
   "requests==2.34.2",
   "django-valkey[libvalkey]==0.5.0",
 ]
