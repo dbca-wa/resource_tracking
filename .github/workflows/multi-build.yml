@@ -85,9 +85,15 @@ jobs:
           files: docker-bake.hcl
           targets: ci # CI-only target: gha cache + pull
           push: true
+          # ci.tags= (empty) clears docker-bake.hcl's default tags (upstream
+          # ghcr.io/dbca-wa/ibms) and any earlier --set; plain '=' is repeatable
+          # for multiple tags. Don't use 'ci.tags+=': it appends to the HCL
+          # default instead of replacing it. No comments inside this block —
+          # bake-action passes each line verbatim as a --set flag.
           set: |
+            ci.tags=
             ci.tags=${{ env.GHCR_IMAGE }}:latest
-            ${{ steps.image_tag.outputs.has_version_tag == 'true' && format('ci.tags+={0}:{1}', env.GHCR_IMAGE, steps.image_tag.outputs.value) || '' }}
+            ${{ steps.image_tag.outputs.has_version_tag == 'true' && format('ci.tags={0}:{1}', env.GHCR_IMAGE, steps.image_tag.outputs.value) || '' }}
 
   scan:
     name: Docker image vulnerability scan
